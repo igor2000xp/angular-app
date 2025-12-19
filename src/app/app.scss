@@ -1,0 +1,44 @@
+@use '@angular/material' as mat;
+
+.main-container {
+  padding: var(--mat-sys-spacing-lg, 24px);
+  border: 1px solid var(--mat-sys-primary);
+  background-color: var(--mat-sys-surface-container);
+  border-radius: var(--mat-sys-corner-medium, 12px);
+  box-shadow: var(--mat-sys-elevation-level1);
+
+  // Use Material typography
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface);
+
+  // Responsive spacing
+  @media (max-width: 768px) {
+    padding: var(--mat-sys-spacing-md, 16px);
+  }
+}
+
+// Example of using Material color tokens for different states
+.main-container:hover {
+  background-color: var(--mat-sys-surface-container-high);
+  box-shadow: var(--mat-sys-elevation-level2);
+}
+
+// Example component styling with Material variables
+.content-section {
+  margin-bottom: var(--mat-sys-spacing-lg, 24px);
+  padding: var(--mat-sys-spacing-md, 16px);
+  background-color: var(--mat-sys-surface-variant);
+  color: var(--mat-sys-on-surface-variant);
+  border-radius: var(--mat-sys-corner-small, 8px);
+}
+
+.section-title {
+  font: var(--mat-sys-title-medium);
+  color: var(--mat-sys-primary);
+  margin-bottom: var(--mat-sys-spacing-sm, 8px);
+}
+
+.section-content {
+  font: var(--mat-sys-body-medium);
+  line-height: 1.5;
+}

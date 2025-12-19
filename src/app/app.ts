@@ -6,7 +6,7 @@ import { LearningBasics } from './learning-basics/learning-basics';
   selector: 'app-root',
   imports: [RouterOutlet, LearningBasics],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.scss'
 })
 export class App {
   protected readonly title = signal('angular-app');

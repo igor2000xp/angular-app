@@ -4,7 +4,7 @@ import { Component, input } from '@angular/core';
   selector: 'app-learning-basics',
   imports: [],
   templateUrl: './learning-basics.html',
-  styleUrl: './learning-basics.css'
+  styleUrl: './learning-basics.scss'
 })
 export class LearningBasics {
   title = input<string>();
