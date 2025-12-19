@@ -1,0 +1,72 @@
+<div class="container">
+  <h2>Paginated User Table</h2>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>First Name</th>
+        <th>Last Name</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (user of users(); track user.id) {
+        <tr>
+          <td>{{ user.id }}</td>
+          <td>{{ user.firstName }}</td>
+          <td>{{ user.lastName }}</td>
+        </tr>
+      }
+      @empty {
+        <tr>
+          <td colspan="3" class="empty-state">No users found</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <div class="pagination">
+    <button
+      class="first-page-btn"
+      type="button"
+      (click)="goToFirstPage()"
+      [disabled]="isFirstPage() || isLoading()"
+      aria-label="Navigate to first page">
+      first
+    </button>
+    <button
+      class="previous-page-btn"
+      type="button"
+      (click)="goToPreviousPage()"
+      [disabled]="isFirstPage() || isLoading()"
+      aria-label="Navigate to previous page">
+      previous
+    </button>
+    <button
+      class="next-page-btn"
+      type="button"
+      (click)="goToNextPage()"
+      [disabled]="isLastPage() || isLoading()"
+      aria-label="Navigate to next page">
+      next
+    </button>
+    <button
+      class="last-page-btn"
+      type="button"
+      (click)="goToLastPage()"
+      [disabled]="isLastPage() || isLoading()"
+      aria-label="Navigate to last page">
+      last
+    </button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-indicator" role="status" aria-live="polite">
+      Loading...
+    </div>
+  }
+
+  <div class="page-info" aria-live="polite" aria-atomic="true">
+    Page {{ currentPage() + 1 }} of {{ totalPages() }} ({{ totalCount() }} total users)
+  </div>
+</div>
