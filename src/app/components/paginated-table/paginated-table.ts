@@ -1,10 +1,6 @@
-import { Component, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
-import { toSignal, toObservable } from '@angular/core/rxjs-interop';
-import { switchMap, tap } from 'rxjs/operators';
+import { Component, signal, computed, inject, effect, ChangeDetectionStrategy } from '@angular/core';
 import { UserDataService } from '../../services/user-data.service';
-import { User } from '../../models/user.model';
-
-const PAGE_SIZE = 10;
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-paginated-table',
@@ -18,31 +14,25 @@ export class PaginatedTable {
   // Source of truth: the current page number
   currentPage = signal(0);
 
-  isLoading = signal(false);
+  // Get signals directly from the service
+  isLoading = this.userDataService.isLoading;
+  private pageData = this.userDataService.pageData;
 
-  // Convert signal to observable, then fetch data reactively
-  // private pageData = toSignal(
-  //   toObservable(this.currentPage).pipe(
-  //     switchMap(page => this.userDataService.getUsers(page))
-  //   ),
-  //   { initialValue: { results: [], count: 0 } }
-  // );
+  // Effect to load data when page changes
+  constructor() {
+    effect(() => {
+      const page = this.currentPage();
+      this.userDataService.getPageFromCache(page);
+    });
+  }
 
-  private pageData = toSignal(
-    toObservable(this.currentPage).pipe(
-      tap(() => this.isLoading.set(true)),
-      switchMap(page => this.userDataService.getUsers(page)),
-      tap(() => this.isLoading.set(false))
-    ),
-    { initialValue: { results: [], count: 0 } }
-  );
-  // Derived state from reactive data
+  // Derived state from service signals
   users = computed(() => this.pageData()?.results ?? []);
   totalCount = computed(() => this.pageData()?.count ?? 0);
 
   totalPages = computed(() => {
     const count = this.totalCount();
-    return count > 0 ? Math.ceil(count / PAGE_SIZE) : 1;
+    return count > 0 ? Math.ceil(count / environment.pageSize) : 1;
   });
 
   isFirstPage = computed(() => this.currentPage() === 0);
