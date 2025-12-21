@@ -1,12 +1,14 @@
 import { Component, signal, computed, inject, effect, ChangeDetectionStrategy } from '@angular/core';
 import { UserDataService } from '../../services/user-data.service';
 import { environment } from '../../../environments/environment';
+import { UserTable } from '../user-table/user-table';
 
 @Component({
   selector: 'app-paginated-table',
   templateUrl: './paginated-table.html',
   styleUrl: './paginated-table.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [UserTable]
 })
 export class PaginatedTable {
   private userDataService = inject(UserDataService);
