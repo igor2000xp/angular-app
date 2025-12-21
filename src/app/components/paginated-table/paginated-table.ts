@@ -1,7 +1,7 @@
 import { Component, signal, computed, OnInit, inject, DestroyRef, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserDataService } from '../../services/user-data.service';
-import { User } from '../../models/user.model';
+import { User, UserPageResponse } from '../../models/user.model';
 
 const PAGE_SIZE = 10;
 
@@ -69,7 +69,7 @@ export class PaginatedTable implements OnInit {
       .getUsers(page)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (response) => {
+        next: (response: UserPageResponse) => {
           this.users.set(response.results);
           this.totalCount.set(response.count);
           this.currentPage.set(page);

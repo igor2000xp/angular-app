@@ -442,5 +442,3 @@ private loadPage(page: number) {
 - ✅ Buttons disable appropriately at boundaries and during loading
 - ✅ Component uses signals for state management
 - ✅ Template uses modern `@for` control flow
-- ✅ OnPush change detection enabled
-- ✅ All unit tests pass
