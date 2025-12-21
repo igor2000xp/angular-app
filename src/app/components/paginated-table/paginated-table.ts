@@ -22,7 +22,7 @@ export class PaginatedTable {
   constructor() {
     effect(() => {
       const page = this.currentPage();
-      this.userDataService.getPageFromCache(page);
+      this.userDataService.setPage(page);
     });
   }
 
