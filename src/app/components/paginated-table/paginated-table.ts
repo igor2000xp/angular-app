@@ -1,7 +1,8 @@
-import { Component, signal, computed, OnInit, inject, DestroyRef, ChangeDetectionStrategy } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
+import { toSignal, toObservable } from '@angular/core/rxjs-interop';
+import { switchMap, tap } from 'rxjs/operators';
 import { UserDataService } from '../../services/user-data.service';
-import { User, UserPageResponse } from '../../models/user.model';
+import { User } from '../../models/user.model';
 
 const PAGE_SIZE = 10;
 
@@ -11,73 +12,64 @@ const PAGE_SIZE = 10;
   styleUrl: './paginated-table.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PaginatedTable implements OnInit {
+export class PaginatedTable {
   private userDataService = inject(UserDataService);
-  private destroyRef = inject(DestroyRef);
 
-  // State signals
+  // Source of truth: the current page number
   currentPage = signal(0);
-  users = signal<User[]>([]);
-  totalCount = signal(0);
+
   isLoading = signal(false);
 
-  // Computed signals
+  // Convert signal to observable, then fetch data reactively
+  // private pageData = toSignal(
+  //   toObservable(this.currentPage).pipe(
+  //     switchMap(page => this.userDataService.getUsers(page))
+  //   ),
+  //   { initialValue: { results: [], count: 0 } }
+  // );
+
+  private pageData = toSignal(
+    toObservable(this.currentPage).pipe(
+      tap(() => this.isLoading.set(true)),
+      switchMap(page => this.userDataService.getUsers(page)),
+      tap(() => this.isLoading.set(false))
+    ),
+    { initialValue: { results: [], count: 0 } }
+  );
+  // Derived state from reactive data
+  users = computed(() => this.pageData()?.results ?? []);
+  totalCount = computed(() => this.pageData()?.count ?? 0);
+
   totalPages = computed(() => {
     const count = this.totalCount();
     return count > 0 ? Math.ceil(count / PAGE_SIZE) : 1;
   });
 
   isFirstPage = computed(() => this.currentPage() === 0);
+  isLastPage = computed(() => this.currentPage() === this.totalPages() - 1);
 
-  isLastPage = computed(() => {
-    const pages = this.totalPages();
-    return this.currentPage() === pages - 1;
-  });
-
-  ngOnInit() {
-    this.loadPage(0);
-  }
-
-  // Navigation methods
+  // Navigation - just update the signal, reactive pipeline does the rest
   goToFirstPage() {
-    if (!this.isFirstPage() && !this.isLoading()) {
-      this.loadPage(0);
+    if (!this.isFirstPage()) {
+      this.currentPage.set(0);
     }
   }
 
   goToPreviousPage() {
-    if (!this.isFirstPage() && !this.isLoading()) {
-      this.loadPage(this.currentPage() - 1);
+    if (!this.isFirstPage()) {
+      this.currentPage.update(p => p - 1);
     }
   }
 
   goToNextPage() {
-    if (!this.isLastPage() && !this.isLoading()) {
-      this.loadPage(this.currentPage() + 1);
+    if (!this.isLastPage()) {
+      this.currentPage.update(p => p + 1);
     }
   }
 
   goToLastPage() {
-    if (!this.isLastPage() && !this.isLoading()) {
-      this.loadPage(this.totalPages() - 1);
+    if (!this.isLastPage()) {
+      this.currentPage.set(this.totalPages() - 1);
     }
-  }
-
-  private loadPage(page: number) {
-    this.isLoading.set(true);
-    this.userDataService
-      .getUsers(page)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (response: UserPageResponse) => {
-          this.users.set(response.results);
-          this.totalCount.set(response.count);
-          this.currentPage.set(page);
-          this.isLoading.set(false);
-        },
-        error: () => {
-          this.isLoading.set(false);
-        }
-      });
   }
 }

@@ -3,8 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { User, UserPageResponse } from '../models/user.model';
-
-const PAGE_SIZE = 10;
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -15,8 +14,8 @@ export class UserDataService {
   getUsers(page: number): Observable<UserPageResponse> {
     return this.http.get<{ users: User[] }>('/mock-data/users.json').pipe(
       map(data => {
-        const startIndex = page * PAGE_SIZE;
-        const endIndex = startIndex + PAGE_SIZE;
+        const startIndex = page * environment.pageSize;
+        const endIndex = startIndex + environment.pageSize;
         return {
           count: data.users.length,
           results: data.users.slice(startIndex, endIndex)
